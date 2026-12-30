@@ -8,7 +8,7 @@ pipeline {
 
     environment {
         AWS_REGION     = 'ap-south-1'
-        AWS_ACCOUNT_ID = '123456789012' // Replace with your 12-digit AWS account ID
+        AWS_ACCOUNT_ID = '873716897457' // Replace with your 12-digit AWS account ID
         ECR_REPOSITORY = 'order-service'
         IMAGE_TAG      = "${BUILD_NUMBER}"
     }
@@ -20,7 +20,7 @@ pipeline {
                     $class: 'GitSCM',
                     branches: [[name: '*/main']],
                     userRemoteConfigs: [[
-                        url: 'https://github.com/YOUR_GITHUB_USERNAME/order-service.git',
+                        url: 'https://github.com/pabhishek1994-pixel/order-service.git',
                         credentialsId: 'git-token'
                     ]]
                 ])
