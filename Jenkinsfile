@@ -11,6 +11,7 @@ pipeline {
         AWS_ACCOUNT_ID = '873716897457' // Replace with your 12-digit AWS account ID
         ECR_REPOSITORY = 'order-service'
         IMAGE_TAG      = "${BUILD_NUMBER}"
+        ECR_REGISTRY = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
     }
 
     stages {
@@ -47,7 +48,9 @@ pipeline {
         stage('Package JAR') {
             steps {
                 sh 'mvn -B package -DskipTests'
-                archiveArtifacts artifacts: 'target/order-service.jar', fingerprint: true
+
+                archiveArtifacts artifacts: 'target/order-service.jar',
+                                 fingerprint: true
             }
         }
 
@@ -55,18 +58,18 @@ pipeline {
             steps {
                 sh '''
                     docker build -t ${ECR_REPOSITORY}:${IMAGE_TAG} .
-                    docker tag ${ECR_REPOSITORY}:${IMAGE_TAG}                       ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPOSITORY}:${IMAGE_TAG}
+                    docker tag ${ECR_REPOSITORY}:${IMAGE_TAG} \
+                    ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
                 '''
             }
         }
-
         stage('Push to ECR') {
             steps {
                 sh '''
                     aws ecr get-login-password --region ${AWS_REGION} |
-                      docker login --username AWS --password-stdin                       ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com
+                    docker login --username AWS --password-stdin ${ECR_REGISTRY}
 
-                    docker push                       ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${ECR_REPOSITORY}:${IMAGE_TAG}
+                    docker push ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
                 '''
             }
         }
